@@ -1,0 +1,30 @@
+
+name: M3mar Windows Check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: windows-2025
+
+    steps:
+      - name: Check CPU
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_Processor |
+          Select-Object Name, NumberOfCores
+
+      - name: Check RAM
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_ComputerSystem |
+          ForEach-Object {
+            "RAM: $([math]::Round($_.TotalPhysicalMemory / 1GB, 2)) GB"
+          }
+
+      - name: Check Disk
+        shell: pwsh
+        run: |
+          Get-PSDrive C |
+          Select-Object Used, Free
